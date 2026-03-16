@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiz Arena | Join the Challenge</title>
+  <meta name="description"
+    content="Join the ultimate quiz challenge! Test your knowledge across science, technology, history, and more.">
+  <link rel="icon"
+    href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧠</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Poppins:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* ── Landing Page Specific ──────────────── */
+    .landing-page {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px;
+    }
+
+    .landing-container {
+      width: 100%;
+      max-width: 520px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Hero */
+    .hero-section {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 16px;
+      background: rgba(124, 58, 237, 0.12);
+      border: 1px solid rgba(124, 58, 237, 0.25);
+      border-radius: 9999px;
+      font-size: 0.8rem;
+      color: var(--purple-light);
+      font-weight: 500;
+      margin-bottom: 20px;
+      animation: fadeInDown 0.6s ease-out;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .hero-badge .dot {
+      width: 7px;
+      height: 7px;
+      background: var(--emerald);
+      border-radius: 50%;
+      animation: pulse 1.5s ease-in-out infinite;
+    }
+
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: 3.2rem;
+      font-weight: 900;
+      background: var(--gradient-primary);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 12px;
+      animation: fadeInUp 0.6s ease-out 0.1s both;
+      letter-spacing: 3px;
+      line-height: 1.1;
+    }
+
+    .hero-subtitle {
+      font-size: 1.05rem;
+      color: var(--text-secondary);
+      font-weight: 300;
+      animation: fadeInUp 0.6s ease-out 0.2s both;
+      line-height: 1.5;
+    }
+
+    .hero-subtitle span {
+      color: var(--cyan-light);
+      font-weight: 500;
+    }
+
+    /* Registration Card */
+    .registration-card {
+      padding: 36px;
+      animation: fadeInUp 0.6s ease-out 0.3s both;
+    }
+
+    .card-header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .card-header h2 {
+      font-family: var(--font-body);
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+    }
+
+    .card-header p {
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 24px 0;
+    }
+
+    .divider::before,
+    .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border-color);
+    }
+
+    .divider span {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 2px;
+    }
+
+    /* Features */
+    .features-strip {
+      display: flex;
+      justify-content: center;
+      gap: 24px;
+      margin-top: 32px;
+      animation: fadeInUp 0.6s ease-out 0.5s both;
+      flex-wrap: wrap;
+    }
+
+    .feature-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .feature-item .icon {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+    }
+
+    .feature-item:nth-child(1) .icon {
+      background: rgba(124, 58, 237, 0.12);
+    }
+
+    .feature-item:nth-child(2) .icon {
+      background: rgba(6, 182, 212, 0.12);
+    }
+
+    .feature-item:nth-child(3) .icon {
+      background: rgba(16, 185, 129, 0.12);
+    }
+
+    /* Floating shapes */
+    .floating-shapes {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .shape {
+      position: absolute;
+      opacity: 0.06;
+    }
+
+    .shape-triangle {
+      width: 0;
+      height: 0;
+      border-left: 40px solid transparent;
+      border-right: 40px solid transparent;
+      border-bottom: 70px solid var(--purple);
+      top: 15%;
+      left: 10%;
+      animation: float 6s ease-in-out infinite;
+    }
+
+    .shape-diamond {
+      width: 50px;
+      height: 50px;
+      background: var(--cyan);
+      transform: rotate(45deg);
+      top: 25%;
+      right: 12%;
+      animation: float 7s ease-in-out infinite reverse;
+    }
+
+    .shape-circle {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      border: 3px solid var(--rose);
+      bottom: 20%;
+      left: 8%;
+      animation: float 8s ease-in-out infinite;
+    }
+
+    .shape-square {
+      width: 45px;
+      height: 45px;
+      border: 3px solid var(--emerald);
+      border-radius: 8px;
+      bottom: 30%;
+      right: 10%;
+      animation: float 5s ease-in-out infinite reverse;
+    }
+
+    .shape-cross {
+      font-size: 60px;
+      color: var(--amber);
+      top: 60%;
+      left: 15%;
+      animation: float 9s ease-in-out infinite;
+      font-weight: 200;
+    }
+
+    /* Responsive */
+    @media (max-width: 600px) {
+      .hero-title {
+        font-size: 2.2rem;
+      }
+
+      .registration-card {
+        padding: 24px;
+      }
+
+      .form-row {
+        grid-template-columns: 1fr;
+        gap: 0;
+      }
+
+      .features-strip {
+        gap: 16px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Background Effects -->
+  <div class="bg-gradient"></div>
+  <div class="bg-orbs">
+    <div class="bg-orb"></div>
+    <div class="bg-orb"></div>
+    <div class="bg-orb"></div>
+  </div>
+  <canvas id="particles-canvas"></canvas>
+
+  <!-- Floating Shapes -->
+  <div class="floating-shapes">
+    <div class="shape shape-triangle"></div>
+    <div class="shape shape-diamond"></div>
+    <div class="shape shape-circle"></div>
+    <div class="shape shape-square"></div>
+    <div class="shape shape-cross">+</div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="landing-page">
+    <div class="landing-container">
+      <!-- Hero Section -->
+      <div class="hero-section">
+        <div class="hero-badge">
+          <span class="dot"></span>
+          Live Quiz Event
+        </div>
+        <h1 class="hero-title">QUIZ ARENA</h1>
+        <p class="hero-subtitle">
+          Test your knowledge across <span>30 challenging questions</span>.<br>
+          Are you ready to prove your team's brilliance?
+        </p>
+      </div>
+
+      <!-- Registration Card -->
+      <div class="registration-card glass-card">
+        <div class="card-header">
+          <h2>🚀 Register Your Team</h2>
+          <p>Fill in your details to enter the arena</p>
+        </div>
+
+        <form id="registration-form" autocomplete="off">
+          <div class="form-group">
+            <label for="teamName">Team Name</label>
+            <input type="text" id="teamName" placeholder="Enter your team name" required maxlength="50">
+            <span class="input-icon">👥</span>
+          </div>
+
+          <div class="form-group">
+            <label for="college">College / Institution</label>
+            <input type="text" id="college" placeholder="Enter your college name" required maxlength="100">
+            <span class="input-icon">🏛️</span>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="year">Year</label>
+              <select id="year" required>
+                <option value="" disabled selected>Select year</option>
+                <option value="1st Year">1st Year</option>
+                <option value="2nd Year">2nd Year</option>
+                <option value="3rd Year">3rd Year</option>
+                <option value="4th Year">4th Year</option>
+                <option value="PG">PG</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="department">Department</label>
+              <input type="text" id="department" placeholder="e.g., CSE, ECE" required maxlength="50">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="phone">Phone Number</label>
+            <input type="tel" id="phone" placeholder="Enter 10-digit number" required pattern="[0-9]{10}"
+              maxlength="10">
+            <span class="input-icon">📱</span>
+          </div>
+
+          <div class="divider"><span>Ready?</span></div>
+
+          <button type="submit" class="btn btn-primary btn-full btn-lg" id="start-btn">
+            <span>⚡</span>
+            <span>Enter the Arena</span>
+          </button>
+        </form>
+      </div>
+
+      <!-- Features -->
+      <div class="features-strip">
+        <div class="feature-item">
+          <div class="icon">⏱️</div>
+          <span>20 Min Timer</span>
+        </div>
+        <div class="feature-item">
+          <div class="icon">📋</div>
+          <span>30 Questions</span>
+        </div>
+        <div class="feature-item">
+          <div class="icon">🏆</div>
+          <span>Live Rankings</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading Overlay -->
+  <div class="loading-overlay" id="loading">
+    <div class="spinner"></div>
+    <p class="loading-text">Preparing your quiz...</p>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- Scripts -->
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+  <script src="firebase-config.js"></script>
+  <script src="app.js"></script>
+
+  <!-- Particles Animation -->
+  <script>
+    const canvas = document.getElementById('particles-canvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+
+    class Particle {
+      constructor() {
+        this.reset();
+      }
+      reset() {
+        this.x = Math.random() * canvas.width;
+        this.y = Math.random() * canvas.height;
+        this.size = Math.random() * 2 + 0.5;
+        this.speedX = (Math.random() - 0.5) * 0.5;
+        this.speedY = (Math.random() - 0.5) * 0.5;
+        this.opacity = Math.random() * 0.4 + 0.1;
+        this.color = ['#7c3aed', '#06b6d4', '#f43f5e', '#10b981'][Math.floor(Math.random() * 4)];
+      }
+      update() {
+        this.x += this.speedX;
+        this.y += this.speedY;
+        if (this.x < 0 || this.x > canvas.width || this.y < 0 || this.y > canvas.height) {
+          this.reset();
+        }
+      }
+      draw() {
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fillStyle = this.color;
+        ctx.globalAlpha = this.opacity;
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+    }
+
+    function initParticles() {
+      const count = Math.min(80, Math.floor((canvas.width * canvas.height) / 15000));
+      for (let i = 0; i < count; i++) {
+        particles.push(new Particle());
+      }
+    }
+
+    function connectParticles() {
+      for (let i = 0; i < particles.length; i++) {
+        for (let j = i + 1; j < particles.length; j++) {
+          const dx = particles[i].x - particles[j].x;
+          const dy = particles[i].y - particles[j].y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist < 120) {
+            ctx.strokeStyle = `rgba(124, 58, 237, ${0.06 * (1 - dist / 120)})`;
+            ctx.lineWidth = 0.5;
+            ctx.beginPath();
+            ctx.moveTo(particles[i].x, particles[i].y);
+            ctx.lineTo(particles[j].x, particles[j].y);
+            ctx.stroke();
+          }
+        }
+      }
+    }
+
+    function animateParticles() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles.forEach(p => { p.update(); p.draw(); });
+      connectParticles();
+      requestAnimationFrame(animateParticles);
+    }
+
+    initParticles();
+    animateParticles();
+  </script>
+  // Import the functions you need from the SDKs you need
+  import { initializeApp } from "firebase/app";
+  import { getAnalytics } from "firebase/analytics";
+  // TODO: Add SDKs for Firebase products that you want to use
+  // https://firebase.google.com/docs/web/setup#available-libraries
+
+  // Your web app's Firebase configuration
+  // For Firebase JS SDK v7.20.0 and later, measurementId is optional
+  const firebaseConfig = {
+  apiKey: "AIzaSyAgmIElnZE7j722kM8_ovlIFpYmuU_I7Tk",
+  authDomain: "wizard-quiz-38076.firebaseapp.com",
+  projectId: "wizard-quiz-38076",
+  storageBucket: "wizard-quiz-38076.firebasestorage.app",
+  messagingSenderId: "281725894254",
+  appId: "1:281725894254:web:1088ab6c4535fd81c8f07f",
+  measurementId: "G-9MREVKGFZM"
+  };
+
+  // Initialize Firebase
+  const app = initializeApp(firebaseConfig);
+  const analytics = getAnalytics(app);
+</body>
+
+</html>

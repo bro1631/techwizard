@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiz Arena | Challenge in Progress</title>
+  <meta name="description" content="Quiz Arena - Answer 30 MCQ questions within 20 minutes!">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧠</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Poppins:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* ── Quiz Page Specific ────────────────── */
+    .quiz-page {
+      min-height: 100vh;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Bar */
+    .quiz-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 24px;
+      background: var(--bg-card);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      margin-bottom: 24px;
+      animation: fadeInDown 0.5s ease-out;
+      position: relative;
+      z-index: 2;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .team-name-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      background: rgba(124, 58, 237, 0.12);
+      border: 1px solid rgba(124, 58, 237, 0.25);
+      border-radius: var(--radius-full);
+      font-size: 0.85rem;
+      color: var(--purple-light);
+      font-weight: 500;
+    }
+
+    .question-counter {
+      font-family: var(--font-display);
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+
+    .question-counter span {
+      color: var(--cyan-light);
+      font-weight: 700;
+    }
+
+    /* Timer */
+    .timer-container {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .timer-circle {
+      position: relative;
+      width: 56px;
+      height: 56px;
+    }
+
+    .timer-circle svg {
+      width: 56px;
+      height: 56px;
+      transform: rotate(-90deg);
+    }
+
+    .timer-circle .track {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.06);
+      stroke-width: 4;
+    }
+
+    .timer-circle .progress {
+      fill: none;
+      stroke: var(--emerald);
+      stroke-width: 4;
+      stroke-linecap: round;
+      stroke-dasharray: 157;
+      stroke-dashoffset: 0;
+      transition: stroke-dashoffset 1s linear, stroke 0.5s;
+    }
+
+    .timer-circle .progress.warning {
+      stroke: var(--amber);
+    }
+
+    .timer-circle .progress.danger {
+      stroke: var(--rose);
+      animation: glow 1s ease-in-out infinite;
+    }
+
+    .timer-text {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .timer-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    /* Progress Bar */
+    .progress-container {
+      margin-bottom: 24px;
+      animation: fadeIn 0.5s ease-out 0.2s both;
+    }
+
+    .progress-info {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: var(--radius-full);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--gradient-primary);
+      border-radius: var(--radius-full);
+      transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+    }
+
+    .progress-fill::after {
+      content: '';
+      position: absolute;
+      right: 0;
+      top: 0;
+      width: 20px;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4));
+      border-radius: var(--radius-full);
+    }
+
+    /* Question Container */
+    .quiz-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      max-width: 800px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .question-card {
+      padding: 36px;
+      margin-bottom: 24px;
+      min-height: 120px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .question-number {
+      font-family: var(--font-display);
+      font-size: 0.8rem;
+      color: var(--purple-light);
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      margin-bottom: 16px;
+    }
+
+    .question-text {
+      font-size: 1.3rem;
+      font-weight: 500;
+      line-height: 1.6;
+      color: var(--text-primary);
+      text-align: center;
+    }
+
+    /* Options Grid - Kahoot Style */
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .option-btn {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 20px 24px;
+      border: 2px solid transparent;
+      border-radius: var(--radius-lg);
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      font-family: var(--font-body);
+      font-size: 1rem;
+      font-weight: 500;
+      color: white;
+      text-align: left;
+      overflow: hidden;
+      min-height: 72px;
+    }
+
+    .option-btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, rgba(255,255,255,0.1), transparent);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .option-btn:hover::before {
+      opacity: 1;
+    }
+
+    .option-btn:hover {
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    .option-btn:active {
+      transform: translateY(0) scale(0.98);
+    }
+
+    .option-btn.selected {
+      border-color: rgba(255, 255, 255, 0.6);
+      transform: scale(1.02);
+      box-shadow: 0 0 30px rgba(255, 255, 255, 0.15);
+    }
+
+    .option-btn.selected .option-shape {
+      background: rgba(255, 255, 255, 0.35);
+    }
+
+    /* Kahoot Colors */
+    .option-btn:nth-child(1) { background: var(--option-red); }
+    .option-btn:nth-child(2) { background: var(--option-blue); }
+    .option-btn:nth-child(3) { background: var(--option-gold); }
+    .option-btn:nth-child(4) { background: var(--option-green); }
+
+    .option-shape {
+      width: 36px;
+      height: 36px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 1rem;
+      transition: background 0.3s;
+    }
+
+    .option-btn:nth-child(1) .option-shape { border-radius: 50% 50% 0 50%; }
+    .option-btn:nth-child(2) .option-shape { border-radius: 50%; transform: rotate(45deg); }
+    .option-btn:nth-child(2) .option-shape span { transform: rotate(-45deg); }
+    .option-btn:nth-child(3) .option-shape { border-radius: 50%; }
+    .option-btn:nth-child(4) .option-shape { border-radius: 6px; }
+
+    .option-text {
+      flex: 1;
+      line-height: 1.4;
+    }
+
+    /* Navigation */
+    .quiz-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .nav-dots {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+      max-width: 50%;
+    }
+
+    .nav-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.1);
+      border: none;
+      cursor: pointer;
+      transition: all 0.3s;
+      padding: 0;
+    }
+
+    .nav-dot.answered {
+      background: var(--emerald);
+    }
+
+    .nav-dot.current {
+      background: var(--purple);
+      box-shadow: 0 0 10px rgba(124, 58, 237, 0.5);
+      transform: scale(1.3);
+    }
+
+    .nav-dot:hover {
+      transform: scale(1.3);
+      background: var(--purple-light);
+    }
+
+    /* Anti-Cheat Warning */
+    .anticheat-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(10, 10, 26, 0.97);
+      backdrop-filter: blur(20px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 10000;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s;
+    }
+
+    .anticheat-overlay.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .anticheat-card {
+      text-align: center;
+      padding: 48px;
+      max-width: 440px;
+      animation: scaleIn 0.4s ease-out;
+    }
+
+    .anticheat-icon {
+      font-size: 4rem;
+      margin-bottom: 20px;
+      animation: float 2s ease-in-out infinite;
+    }
+
+    .anticheat-card h2 {
+      font-family: var(--font-body);
+      font-size: 1.5rem;
+      color: var(--rose);
+      margin-bottom: 12px;
+    }
+
+    .anticheat-card p {
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+      line-height: 1.6;
+    }
+
+    .anticheat-count {
+      font-family: var(--font-display);
+      font-size: 2rem;
+      color: var(--rose);
+      margin: 16px 0;
+    }
+
+    .anticheat-card .btn {
+      margin-top: 20px;
+    }
+
+    /* Completion Screen */
+    .completion-screen {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--bg-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.5s;
+    }
+
+    .completion-screen.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .completion-content {
+      text-align: center;
+      padding: 40px;
+      max-width: 500px;
+      animation: scaleIn 0.6s ease-out;
+    }
+
+    .completion-icon {
+      font-size: 5rem;
+      margin-bottom: 24px;
+      animation: float 3s ease-in-out infinite;
+    }
+
+    .completion-content h1 {
+      font-family: var(--font-body);
+      font-size: 2rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      background: var(--gradient-primary);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .completion-content p {
+      color: var(--text-secondary);
+      font-size: 1.05rem;
+      line-height: 1.6;
+      margin-bottom: 8px;
+    }
+
+    .completion-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin: 32px 0;
+    }
+
+    .stat-card {
+      padding: 20px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+    }
+
+    .stat-card .stat-value {
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--cyan-light);
+      margin-bottom: 4px;
+    }
+
+    .stat-card .stat-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    /* Confetti */
+    .confetti-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 10001;
+      overflow: hidden;
+    }
+
+    .confetti {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      top: -10px;
+      animation: confettiFall linear forwards;
+    }
+
+    @keyframes confettiFall {
+      0% {
+        transform: translateY(0) rotate(0deg);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(100vh) rotate(720deg);
+        opacity: 0;
+      }
+    }
+
+    /* Question transition */
+    .question-enter {
+      animation: slideUp 0.4s ease-out;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .quiz-topbar {
+        flex-direction: column;
+        gap: 12px;
+        padding: 12px 16px;
+      }
+
+      .topbar-left {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .timer-container {
+        width: 100%;
+        justify-content: center;
+      }
+
+      .options-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .question-card {
+        padding: 24px;
+      }
+
+      .question-text {
+        font-size: 1.1rem;
+      }
+
+      .quiz-nav {
+        flex-direction: column;
+      }
+
+      .nav-dots {
+        max-width: 100%;
+        order: -1;
+      }
+
+      .completion-stats {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Background -->
+  <div class="bg-gradient"></div>
+  <div class="bg-orbs">
+    <div class="bg-orb"></div>
+    <div class="bg-orb"></div>
+    <div class="bg-orb"></div>
+  </div>
+
+  <!-- Quiz Page -->
+  <div class="quiz-page">
+    <!-- Top Bar -->
+    <div class="quiz-topbar">
+      <div class="topbar-left">
+        <div class="team-name-badge">
+          <span>👥</span>
+          <span id="display-team-name">Team Name</span>
+        </div>
+        <div class="question-counter">
+          Q <span id="current-q-num">1</span> / <span id="total-q-num">30</span>
+        </div>
+      </div>
+      <div class="timer-container">
+        <div class="timer-circle">
+          <svg viewBox="0 0 54 54">
+            <circle class="track" cx="27" cy="27" r="25"></circle>
+            <circle class="progress" id="timer-progress" cx="27" cy="27" r="25"></circle>
+          </svg>
+          <div class="timer-text" id="timer-display">20:00</div>
+        </div>
+        <div class="timer-label">Time Left</div>
+      </div>
+    </div>
+
+    <!-- Progress -->
+    <div class="progress-container">
+      <div class="progress-info">
+        <span>Progress</span>
+        <span id="progress-percent">0%</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+      </div>
+    </div>
+
+    <!-- Quiz Content -->
+    <div class="quiz-content">
+      <!-- Question Card -->
+      <div class="question-card glass-card" id="question-card">
+        <div>
+          <div class="question-number" id="question-number">Question 1</div>
+          <div class="question-text" id="question-text">Loading question...</div>
+        </div>
+      </div>
+
+      <!-- Options -->
+      <div class="options-grid" id="options-grid">
+        <button class="option-btn" data-index="0">
+          <div class="option-shape"><span>A</span></div>
+          <div class="option-text">Option A</div>
+        </button>
+        <button class="option-btn" data-index="1">
+          <div class="option-shape"><span>B</span></div>
+          <div class="option-text">Option B</div>
+        </button>
+        <button class="option-btn" data-index="2">
+          <div class="option-shape"><span>C</span></div>
+          <div class="option-text">Option C</div>
+        </button>
+        <button class="option-btn" data-index="3">
+          <div class="option-shape"><span>D</span></div>
+          <div class="option-text">Option D</div>
+        </button>
+      </div>
+
+      <!-- Navigation -->
+      <div class="quiz-nav">
+        <button class="btn btn-secondary" id="prev-btn" disabled>
+          <span>←</span> Previous
+        </button>
+        <div class="nav-dots" id="nav-dots"></div>
+        <button class="btn btn-primary" id="next-btn">
+          Next <span>→</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Anti-Cheat Warning Overlay -->
+  <div class="anticheat-overlay" id="anticheat-overlay">
+    <div class="anticheat-card glass-card">
+      <div class="anticheat-icon">⚠️</div>
+      <h2>Tab Switch Detected!</h2>
+      <p>Leaving the quiz tab is not allowed. This activity has been recorded.</p>
+      <div class="anticheat-count">
+        <span id="switch-count">0</span> / 3
+      </div>
+      <p style="font-size: 0.85rem; color: var(--rose);">After 3 violations, your quiz will be auto-submitted.</p>
+      <button class="btn btn-primary" id="dismiss-warning">
+        Return to Quiz
+      </button>
+    </div>
+  </div>
+
+  <!-- Completion Screen -->
+  <div class="completion-screen" id="completion-screen">
+    <div class="completion-content">
+      <div class="completion-icon">🎉</div>
+      <h1>Quiz Completed!</h1>
+      <p>Great job! Your answers have been submitted successfully.</p>
+      <p style="color: var(--text-muted); font-size: 0.9rem;">Your score will be reviewed by the proctor.</p>
+      <div class="completion-stats">
+        <div class="stat-card">
+          <div class="stat-value" id="stat-answered">0</div>
+          <div class="stat-label">Answered</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="stat-skipped">0</div>
+          <div class="stat-label">Skipped</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="stat-time">0:00</div>
+          <div class="stat-label">Time Used</div>
+        </div>
+      </div>
+      <p style="font-size: 0.85rem; color: var(--purple-light);">✨ Thank you for participating in Quiz Arena!</p>
+    </div>
+  </div>
+
+  <!-- Confetti Container -->
+  <div class="confetti-container" id="confetti-container"></div>
+
+  <!-- Loading -->
+  <div class="loading-overlay" id="loading">
+    <div class="spinner"></div>
+    <p class="loading-text">Submitting your quiz...</p>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- Scripts -->
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+  <script src="firebase-config.js"></script>
+  <script src="quiz.js"></script>
+</body>
+</html>
