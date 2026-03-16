@@ -6,12 +6,13 @@
 // ============================================
 
 const firebaseConfig = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_PROJECT.firebaseapp.com",
-  projectId: "YOUR_PROJECT_ID",
-  storageBucket: "YOUR_PROJECT.appspot.com",
-  messagingSenderId: "YOUR_SENDER_ID",
-  appId: "YOUR_APP_ID"
+  apiKey: "AIzaSyAgmIElnZE7j722kM8_ovlIFpYmuU_I7Tk",
+  authDomain: "wizard-quiz-38076.firebaseapp.com",
+  projectId: "wizard-quiz-38076",
+  storageBucket: "wizard-quiz-38076.firebasestorage.app",
+  messagingSenderId: "281725894254",
+  appId: "1:281725894254:web:1088ab6c4535fd81c8f07f",
+  measurementId: "G-9MREVKGFZM"
 };
 
 // Initialize Firebase
@@ -20,3 +21,4 @@ const db = firebase.firestore();
 
 // Admin password (change this for your event)
 const ADMIN_PASSWORD = "proctor@2026";
+
